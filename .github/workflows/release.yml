@@ -26,9 +26,9 @@ jobs:
 
     - name: Test AWS
       env:
-        CICD_AWS_REGION: ${{ secrets.CICD_AWS_REGION }}  
-        CICD_AWS_ACCESS_KEY: ${{ secrets.CICD_AWS_ACCESS_KEY }}    
-        CICD_AWS_ACCESS_SECRET: ${{ secrets.CICD_AWS_ACCESS_SECRET }}  
+        AWS_REGION: ${{ secrets.CICD_AWS_REGION }}  
+        AWS_ACCESS_KEY: ${{ secrets.CICD_AWS_ACCESS_KEY }}    
+        AWS_ACCESS_SECRET: ${{ secrets.CICD_AWS_ACCESS_SECRET }}  
 
         PYTHONDONTWRITEBYTECODE: 1
       run: |

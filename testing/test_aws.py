@@ -28,12 +28,7 @@ class TestAWS(unittest.TestCase):
 
   def testMLKEM768(self):
     
-    aws_region = os.getenv('CICD_AWS_REGION')
-    aws_access_secret = os.getenv('CICD_AWS_ACCESS_SECRET')
-    aws_access_key = os.getenv('CICD_AWS_ACCESS_KEY')
-    os.environ["AWS_REGION"] = aws_region
-    os.environ["AWS_ACCESS_SECRET"] = aws_access_secret
-    os.environ["AWS_ACCESS_KEY"] = aws_access_key
+    aws_region = os.getenv('AWS_REGION')
 
     with open(MLKEM768_PUBLIC_KEY, "rb") as f:
       pem_data = f.read()
@@ -62,12 +57,7 @@ class TestAWS(unittest.TestCase):
 
   def testMLKEM1024(self):
     
-    aws_region = os.getenv('CICD_AWS_REGION')
-    aws_access_secret = os.getenv('CICD_AWS_ACCESS_SECRET')
-    aws_access_key = os.getenv('CICD_AWS_ACCESS_KEY')
-    os.environ["AWS_REGION"] = aws_region
-    os.environ["AWS_ACCESS_SECRET"] = aws_access_secret
-    os.environ["AWS_ACCESS_KEY"] = aws_access_key
+    aws_region = os.getenv('AWS_REGION')
 
     with open(MLKEM1024_PUBLIC_KEY, "rb") as f:
       pem_data = f.read()
@@ -97,12 +87,7 @@ class TestAWS(unittest.TestCase):
 
   def testMLKEM768RemoteKey(self):
     
-    aws_region = os.getenv('CICD_AWS_REGION')
-    aws_access_secret = os.getenv('CICD_AWS_ACCESS_SECRET')
-    aws_access_key = os.getenv('CICD_AWS_ACCESS_KEY')
-    os.environ["AWS_REGION"] = aws_region
-    os.environ["AWS_ACCESS_SECRET"] = aws_access_secret
-    os.environ["AWS_ACCESS_KEY"] = aws_access_key
+    aws_region = os.getenv('AWS_REGION')
 
     kms_client = boto3.client("kms", region_name=aws_region)
 
