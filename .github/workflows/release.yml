@@ -17,7 +17,7 @@ jobs:
   
     - name: Test GCP
       env:
-        CICD_SA_PEM: ${{ secrets.CICD_SA_JSON }}
+        CICD_SA_JSON: ${{ secrets.CICD_SA_JSON }}
 
         PYTHONDONTWRITEBYTECODE: 1
       run: |
