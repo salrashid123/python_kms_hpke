@@ -21,7 +21,7 @@ jobs:
 
         PYTHONDONTWRITEBYTECODE: 1
       run: |
-        pip install logging pytest pytest-cov cryptography requests google-auth google-cloud-kms pem
+        pip install logging pytest pytest-cov cryptography requests google-auth google-cloud-kms pem asn1tools
         pytest testing/test_gcp.py  -p no:warnings
 
     - name: Test AWS
@@ -32,7 +32,7 @@ jobs:
 
         PYTHONDONTWRITEBYTECODE: 1
       run: |
-        pip install logging pytest pytest-cov cryptography requests boto3 botocore pem
+        pip install logging pytest pytest-cov cryptography requests boto3 botocore pem asn1tools
         pytest testing/test_aws.py  -p no:warnings
 
 
