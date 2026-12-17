@@ -12,7 +12,7 @@ with io.open(readme_filename, encoding='utf-8') as readme_file:
 
 setuptools.setup(
     name="python_kms_hpke",
-    version="0.0.1",
+    version="0.0.11",
     author="Sal Rashid",
     author_email="salrashid123@gmail.com",
     description="AWS and GCP KMS python-cryptography HPKE with Post Quantum Cryptography (ML-KEM)",

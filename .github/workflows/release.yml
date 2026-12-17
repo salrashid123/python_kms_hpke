@@ -21,8 +21,8 @@ jobs:
 
         PYTHONDONTWRITEBYTECODE: 1
       run: |
-        pip install logging pytest pytest-cov cryptography requests google-auth google-cloud-kms
-        pytest testing/test_gcp.py --junitxml=report_aws.xml -p no:warnings
+        pip install logging pytest pytest-cov cryptography requests google-auth google-cloud-kms pem
+        pytest testing/test_gcp.py  -p no:warnings
 
     - name: Test AWS
       env:
@@ -32,8 +32,8 @@ jobs:
 
         PYTHONDONTWRITEBYTECODE: 1
       run: |
-        pip install logging pytest pytest-cov cryptography requests boto3 botocore
-        pytest testing/test_aws.py --junitxml=report_aws.xml -p no:warnings
+        pip install logging pytest pytest-cov cryptography requests boto3 botocore pem
+        pytest testing/test_aws.py  -p no:warnings
 
 
     - name: Install pypa/build
