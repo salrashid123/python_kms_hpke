@@ -156,9 +156,14 @@ print(decrypted)
 
 This library also support encapsulation using [AWS KMS MLKEM](https://docs.aws.amazon.com/kms/latest/developerguide/pqkeys.html) 
 
-To use this mode, first create a kms key and specify the `--kmsURI` as the _fully qualified arn_
+To use this mode, first create a kms key and specify the  _fully qualified arn_ and public key
 
-for example, if the key is described as 
+initalize the library
+
+```bash
+pip3 install python-kms-hpke[aws]
+```
+
 
 ```bash
 export AWS_ACCESS_KEY_ID=AKIAU-redacted
