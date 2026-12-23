@@ -76,6 +76,8 @@ class PEMUtility():
         elif alg == MLKEM_768_OID:
             pass
         elif alg == MLKEM_1024_OID:
+            pass
+        elif alg == XWING_768_OID:
             pass       
         else:
             raise Exception("unknown algorithm {}",alg)
@@ -105,6 +107,8 @@ class PEMUtility():
             pass
         elif alg == MLKEM_1024_OID:
             pass
+        elif alg == XWING_768_OID:
+            pass          
         else:
             raise Exception("unknown algorithm {}",alg)        
         return alg, bytes(decoded_key['privateKey'])
