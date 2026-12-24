@@ -2,15 +2,15 @@
 
 This library provides [pyca/cryptography](https://cryptography.io/en/latest/) library support for `GCP` and `AWS` KMS based `Post Quantum Cryptography` keys to perform `Hybrid Public Key Encryption (HPKE)`
 
-It basically allows you to use the standard `pyca/cryptography` library to do HPKE encryption where the private MLKEM key is on a GCP or AWS KMS
+It basically allows you to use the standard `pyca/cryptography` library to do HPKE encryption where the private key is on a GCP or AWS KMS
 
 Currently supports for both AWS and GCP KMS
 
 * `ML-KEM-768`
 * `ML-KEM-1024`
-* `X-WING` (*see secction below)
+* `X-WING` (*see section below)
 
->> NOTE: this library is note supported by Google and is experimental/unreviewed
+>> NOTE: this library is note supported by Google
 
 ![images/key_exchange.png](images/key_exchange.png)
 
@@ -110,8 +110,8 @@ from google.cloud import kms
 
 suite = Suite(
     KEM.MLKEM768,          # Or KEM.MLKEM1024
-    KDF.HKDF_SHA256,       # Matches Cloud KMS PQ-HPKE spec
-    AEAD.AES_256_GCM       # Matches Cloud KMS PQ-HPKE spec
+    KDF.HKDF_SHA256,
+    AEAD.AES_256_GCM
 )
 
 ### either acquire the public key PEM from the KMS API Directly
@@ -141,8 +141,8 @@ kms_private_key = GoogleKMSPrivateKey(kms_client, key_version_name)
 
 suite = Suite(
     KEM.MLKEM768,          # Or KEM.MLKEM1024
-    KDF.HKDF_SHA256,       # Matches Cloud KMS PQ-HPKE spec
-    AEAD.AES_256_GCM       # Matches Cloud KMS PQ-HPKE spec
+    KDF.HKDF_SHA256,
+    AEAD.AES_256_GCM
 )
 
 info = b"app-context-v1"
@@ -268,8 +268,8 @@ kms_private_key = AWSKMSPrivateKey(kms_client, key_version_name)
 
 suite = Suite(
     KEM.MLKEM768,          # Or KEM.MLKEM1024
-    KDF.HKDF_SHA256,       # Matches Cloud KMS PQ-HPKE spec
-    AEAD.AES_256_GCM       # Matches Cloud KMS PQ-HPKE spec
+    KDF.HKDF_SHA256,
+    AEAD.AES_256_GCM
 )
 
 info = b"app-context-v1"
