@@ -8,7 +8,7 @@ Currently supports for both AWS and GCP KMS
 
 * `ML-KEM-768`
 * `ML-KEM-1024`
-* TODO: `X-WING`
+* `X-WING` (*see secction below)
 
 >> NOTE: this library is note supported by Google and is experimental/unreviewed
 
@@ -278,28 +278,83 @@ decrypted = suite.decrypt(ciphertext, kms_private_key, info=info)
 print(decrypted)
 ```
 
-## Build
+## XWING-KEM
 
-To test locally,
+The underlying `python-cryptography` library (openssl rust) prohibits extending the XWING hybrid kem `hpke.MLKEM768X25519PrivateKey`
 
-```bash
-python3 setup.py sdist bdist_wheel
+This inturn prohibits constructing `python_kms_hpke.gcpkms.kms.GoogleKMSPrivateKey` which surfaces a private key of that type.
 
-cd example
-virtualenv env
-source env/bin/activate
+As a workaround, you can encrypt with XWING and decrypt by first decapsulate the XWING KEM and running a key schedule for that suite.
 
-pip3 install ../
-## depending on the variant provider
-# pip3 install -r requirements-gcp.txt 
-# pip3 install -r requirements-aws.txt
+For example, see `example/main_gcp_xwing.py`
 
-### to deploy/upload
-# virtualenv env 
-# source env/bin/activate
-# python3 -m pip install --upgrade build
-# python3 -m pip install --upgrade twine
-# python3 -m build
-# python3 -m twine upload --repository testpypi dist/*
-# python3 -m twine upload  dist/*
+```python
+from cryptography.hazmat.primitives.hpke import (
+    AEAD, KDF, KEM, Suite
+)
+
+from python_kms_hpke.common import PEMUtility
+from python_kms_hpke.keyschedule import HPKEContext, HPKEKeyScheduler
+
+from google.cloud import kms
+
+from cryptography.hazmat.primitives.asymmetric import mlkem, x25519
+from cryptography.hazmat.primitives.hpke import MLKEM768X25519PublicKey
+
+with open("certs/pub-ml-kem-768-xwing-public-gcpkms.pem", "rb") as f:
+   pem_data = f.read()
+
+kms_client = kms.KeyManagementServiceClient()
+key_version_name = "projects/core-eso/locations/global/keyRings/kem_kr/cryptoKeys/kem_key_3/cryptoKeyVersions/1"
+
+### read the PEM xwing file and extract the mlkem and x25519 public keys
+p = PEMUtility()
+alg, pub = p.get_public_key(pem_data)
+
+mlkem_pem_bytes, x25519_pem_bytes = p.extract_xwing_pk(pub)
+     
+mlkem_pub = mlkem.MLKEM768PublicKey.from_public_bytes(mlkem_pem_bytes)
+x25519_pub = x25519.X25519PublicKey.from_public_bytes(x25519_pem_bytes)
+
+### use that to construct the composite MLKEM768X25519PublicKey
+public_key = MLKEM768X25519PublicKey(mlkem_pub, x25519_pub)
+
+### define a suite
+kem = KEM.MLKEM768_X25519
+kdf =  KDF.HKDF_SHA256
+aead = AEAD.AES_256_GCM
+
+suite = Suite(kem, kdf, aead)
+
+### encrypt some data using that suite
+app_info = b"app-context-v1"
+plaintext = b"Post-quantum secret payload"
+
+ciphertext = suite.encrypt(plaintext, public_key, info=app_info)
+
+print(f"Ciphertext: {ciphertext.hex()}")
+
+## to decrypt, extract the encapsulated data and ciphertextparts  
+enc = ciphertext[:1120]
+ctPart = ciphertext[1120:]
+
+### decapsulsate the encapsulated part
+response = kms_client.decapsulate(
+            request={
+                "name": key_version_name,
+                "ciphertext": enc,
+            }
+)
+
+### now create a key scheduler using the kem suite specifics
+k = HPKEKeyScheduler(kem, kdf, aead)
+
+## run the key schedule using the decapsulated KEM data
+key_r, nonce_r = k.key_schedule(response.shared_secret, app_info)
+
+### now open the encrypted part
+recipient_ctx = HPKEContext(aead, key_r, nonce_r)
+plaintext = recipient_ctx.open(ctPart, aad=None)
+
+print(f"Plaintext {plaintext.decode('utf-8')}")
 ```

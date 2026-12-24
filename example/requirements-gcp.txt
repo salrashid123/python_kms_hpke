@@ -1,2 +1,1 @@
-python_kms_hpke[gcp]
-cryptography
+python-kms-hpke[gcp]
