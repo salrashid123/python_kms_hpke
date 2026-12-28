@@ -44,6 +44,7 @@ try:
     plaintext = b"Post-quantum secret payload"
     ciphertext = suite.encrypt(plaintext, public_key, info=info)
 
+    print(f"Ciphertext: {ciphertext.hex()}")
     decrypted = suite.decrypt(ciphertext, kms_private_key, info=info)
 
     print(decrypted)

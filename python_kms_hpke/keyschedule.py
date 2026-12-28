@@ -147,12 +147,12 @@ class HPKEContext:
         if aead not in HPKEKeyScheduler.AEAD_NONCE_LENGTH:
             raise Exception(f"AEAD nonce length not found {aead}")
 
-        self.N_N = HPKEKeyScheduler.AEAD_NONCE_LENGTH[aead]
+        self._N_N = HPKEKeyScheduler.AEAD_NONCE_LENGTH[aead]
         self.base_nonce = base_nonce
         self.seq = 0
 
     def _compute_nonce(self) -> bytes:
-        seq_bytes = self.seq.to_bytes(self.N_N, "big")
+        seq_bytes = self.seq.to_bytes(self._N_N, "big")
         return bytes(a ^ b for a, b in zip(self.base_nonce, seq_bytes))
 
     def open(self, ciphertext: bytes, aad: bytes = b"") -> bytes:

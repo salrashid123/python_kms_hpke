@@ -21,14 +21,18 @@ Also see:
 * Key Encapsulation [ML-KEM](https://csrc.nist.gov/pubs/fips/203/final)
 * [Internet X.509 Public Key Infrastructure - Algorithm Identifiers for the Module-Lattice-Based Key-Encapsulation Mechanism (ML-KEM)](https://datatracker.ietf.org/doc/draft-ietf-lamps-kyber-certificates/08/)
 * [Post-Quantum Cryptography (PQC) scratchpad](https://github.com/salrashid123/pqc_scratchpad)
-* [Post Quantum Cryptography crypto/hpke Encryption wrapper for GCP and AWS KMS](https://github.com/salrashid123/kms-hpke)
+* [golang: Post Quantum Cryptography crypto/hpke Encryption wrapper for GCP and AWS KMS](https://github.com/salrashid123/kms-hpke)
 
 ---
 
 * [Usage](#usage)
   * [GCP KMS](#gcp-kms)
+    - [GCP Encrypt](#gcp-encrypt)
+    - [GCP Decrypt](#gcp-decrypt)    
   * [AWS KMS](#aws-kms)
-
+    - [AWS Encrypt](#aws-encrypt)
+    - [AWS Decrypt](#aws-decrypt)     
+* [XWING-KEM](#xwing-kem)
 ---
 
 ## Usage
@@ -97,7 +101,7 @@ pip3 install python-kms-hpke[gcp]
 
 Then 
 
-#### Encrypt
+#### GCP Encrypt
 
 ```python
 from cryptography.hazmat.primitives.hpke import (
@@ -131,7 +135,7 @@ plaintext = b"Post-quantum secret payload"
 ciphertext = suite.encrypt(plaintext, public_key, info=info)
 ```
 
-#### Decrypt
+#### GCP Decrypt
 
 To decrypt, you need the ciphertext and initialzie the KMS client again
 ```python
@@ -214,7 +218,7 @@ $ aws kms describe-key --region=us-east-2 --key-id="090b4b6d-d369-49db-b489-9a92
 
 As an example, 
 
-### Encrypt
+#### AWS Encrypt
 
 ```python
 from cryptography.hazmat.primitives.hpke import (
@@ -248,7 +252,7 @@ plaintext = b"Post-quantum secret payload"
 ciphertext = suite.encrypt(plaintext, public_key, info=info)
 ```
 
-### Decrypt
+#### AWS Decrypt
 
 To decrypt, you must intiialzie the AWS clients with authentication variables (eg, environment variables `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_REGION` )
 
@@ -311,13 +315,7 @@ key_version_name = "projects/core-eso/locations/global/keyRings/kem_kr/cryptoKey
 p = PEMUtility()
 alg, pub = p.get_public_key(pem_data)
 
-mlkem_pem_bytes, x25519_pem_bytes = p.extract_xwing_pk(pub)
-     
-mlkem_pub = mlkem.MLKEM768PublicKey.from_public_bytes(mlkem_pem_bytes)
-x25519_pub = x25519.X25519PublicKey.from_public_bytes(x25519_pem_bytes)
-
-### use that to construct the composite MLKEM768X25519PublicKey
-public_key = MLKEM768X25519PublicKey(mlkem_pub, x25519_pub)
+public_key = p.extract_xwing_pk(pub)
 
 ### define a suite
 kem = KEM.MLKEM768_X25519
@@ -357,4 +355,26 @@ recipient_ctx = HPKEContext(aead, key_r, nonce_r)
 plaintext = recipient_ctx.open(ctPart, aad=None)
 
 print(f"Plaintext {plaintext.decode('utf-8')}")
+```
+
+Note to get the public key from GCP KMS and save it as PEM format
+
+```bash
+gcloud kms keys versions get-public-key 1 \
+    --key kem_key_3 \
+    --keyring kem_kr \
+    --location global  \
+    --output-file /tmp/xwing_pub.nist \
+    --public-key-format xwing-raw-bytes
+
+{ echo -n "MIIE1DANBgsrBgEEAYPmLYHIegOCBMEA" | base64 -d ; cat /tmp/xwing_pub.nist; } | openssl asn1parse -inform DER -in -
+    0:d=0  hl=4 l=1236 cons: SEQUENCE          
+    4:d=1  hl=2 l=  13 cons: SEQUENCE          
+    6:d=2  hl=2 l=  11 prim: OBJECT            :1.3.6.1.4.1.62253.25722
+   19:d=1  hl=4 l=1217 prim: BIT STRING        
+
+{
+  printf '\x30\x82\x04\xd4\x30\x0d\x06\x0b\x2b\x06\x01\x04\x01\x83\xe6\x2d\x81\xc9\x1a\x03\x82\x04\xc1\x00'
+  cat /tmp/xwing_pub.nist
+} | openssl base64 -e -A | fold -w 64 | awk 'BEGIN{print "-----BEGIN PUBLIC KEY-----"} {print} END{print "-----END PUBLIC KEY-----"}' > pub-ml-kem-768-xwing-public-gcpkms.pem
 ```

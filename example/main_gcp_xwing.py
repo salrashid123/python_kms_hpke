@@ -56,13 +56,8 @@ try:
     p = PEMUtility()
     alg, pub = p.get_public_key(pem_data)
 
-    mlkem_pem_bytes, x25519_pem_bytes = p.extract_xwing_pk(pub)
-     
-    mlkem_pub = mlkem.MLKEM768PublicKey.from_public_bytes(mlkem_pem_bytes)
-    x25519_pub = x25519.X25519PublicKey.from_public_bytes(x25519_pem_bytes)
-
-    public_key = MLKEM768X25519PublicKey(mlkem_pub, x25519_pub)
-
+    public_key = p.extract_xwing_pk(pub)
+    
     app_info = b"app-context-v1"
     plaintext = b"Post-quantum secret payload"
 

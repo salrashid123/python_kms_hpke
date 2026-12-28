@@ -2,6 +2,9 @@ import pem
 import asn1tools
 import base64
 from typing import Tuple
+from cryptography.hazmat.primitives.hpke import MLKEM768X25519PublicKey, MLKEM768X25519PrivateKey
+from cryptography.hazmat.primitives.asymmetric import mlkem, x25519
+import hashlib
 
 MLKEM_512_OID = "2.16.840.1.101.3.4.4.1"
 MLKEM_768_OID = "2.16.840.1.101.3.4.4.2"
@@ -61,6 +64,7 @@ class PEMUtility():
         self._pkcs8_public_spec = asn1tools.compile_string(self._public_asn_spec)
         self._pkcs8_private_spec = asn1tools.compile_string(self._private_asn_spec)
 
+    # return the inner subjectPublciKey from a PEM
     def get_public_key(self, pem_string) -> Tuple[str,bytes]:
         try:
             pem_object = pem.parse(pem_string)
@@ -83,14 +87,34 @@ class PEMUtility():
             raise Exception("unknown algorithm {}",alg)
         return alg, bytes(decoded_key['subjectPublicKey'][0])
         
-
-    def extract_xwing_pk(self,pk: bytes) -> tuple[bytes, bytes]:
+    ## returns the mlkem and x25518 public keys from an MLKEM PEM file
+    def extract_xwing_pk(self,pk: bytes) -> MLKEM768X25519PublicKey:
         if len(pk) != 1216:
             raise ValueError("Invalid X-Wing public key length; expected 1216 bytes.")
         pk_m = pk[:1184]      # ML-KEM-768 encapsulation key
         pk_x = pk[1184:1216]  # X25519 public key
-        return pk_m, pk_x
 
+        mlkem_key = mlkem.MLKEM768PublicKey.from_public_bytes(pk_m)
+        x25519_key= x25519.X25519PublicKey.from_public_bytes(pk_x)
+        hybrid_pub = MLKEM768X25519PublicKey(mlkem_key=mlkem_key, x25519_key=x25519_key)
+
+        return hybrid_pub
+
+    ## returns the MLKEM768X25519PrivateKey from a seed
+    def extract_xwing_prk(self, seed: bytes) -> MLKEM768X25519PrivateKey:
+        if len(seed) != 32:
+            raise ValueError("X-Wing seed must be exactly 32 bytes")
+            
+        expanded = hashlib.shake_256(seed).digest(96)
+        mlkem_seed = expanded[:64]
+        x25519_seed = expanded[64:96]
+
+        mlkem_priv = mlkem.MLKEM768PrivateKey.from_seed_bytes(mlkem_seed)
+        x25519_priv = x25519.X25519PrivateKey.from_private_bytes(x25519_seed)
+
+        return MLKEM768X25519PrivateKey(mlkem_priv, x25519_priv)
+
+    ## returns the inner private key bytes from a PEM
     def get_private_key(self, pem_string) -> Tuple[str,bytes]:
         try:
             pem_object = pem.parse(pem_string)
